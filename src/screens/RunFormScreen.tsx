@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,28 +9,61 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { hasErrors, RunFormErrors, RunFormInput } from '../domain/validation';
+import { userMessage } from '../data/repository';
+import { calculatePace, formatNumber, formatPace, sortRoutesByName } from '../domain/rules';
+import { Run } from '../domain/types';
+import {
+  hasErrors,
+  LIMITS,
+  parseDecimal,
+  RunFormErrors,
+  RunFormInput,
+  todayIso,
+} from '../domain/validation';
 import { RootStackParamList } from '../navigation/types';
 import { useDiary } from '../state/DiaryContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'RunForm'>;
 
-export default function RunFormScreen({ navigation }: Props) {
-  const { routes, addRun } = useDiary();
-  const [input, setInput] = useState<RunFormInput>({
-    parentId: '',
-    date: '',
-    durationMin: '',
-    notes: '',
-  });
+// Dane startowe formularza: puste (nowy bieg) albo z istniejącego biegu (edycja).
+function initialInput(run: Run | undefined): RunFormInput {
+  if (!run) {
+    return { parentId: '', date: '', durationMin: '', notes: '' };
+  }
+  return {
+    parentId: run.parentId,
+    date: run.date,
+    durationMin: String(run.durationMin).replace('.', ','),
+    notes: run.notes ?? '',
+  };
+}
+
+export default function RunFormScreen({ navigation, route }: Props) {
+  const runId = route.params?.runId;
+  const isEdit = runId !== undefined;
+  const { routes, runs, addRun, updateRun } = useDiary();
+  const editedRun = isEdit ? runs.find((item) => item.id === runId) : undefined;
+
+  const [input, setInput] = useState<RunFormInput>(() => initialInput(editedRun));
   const [errors, setErrors] = useState<RunFormErrors>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Tytuł w nagłówku zależy od trybu.
+  useLayoutEffect(() => {
+    navigation.setOptions({ title: isEdit ? 'Edycja biegu' : 'Nowy bieg' });
+  }, [navigation, isEdit]);
 
   // Zmienia jedno pole formularza.
   function update(field: keyof RunFormInput, value: string) {
     setInput((current) => ({ ...current, [field]: value }));
   }
+
+  // Podgląd tempa na żywo (BR-02), gdy wybrano trasę i wpisano poprawny czas.
+  const selectedRoute = routes.find((item) => item.id === input.parentId);
+  const minutes = parseDecimal(input.durationMin);
+  const previewPace =
+    selectedRoute && minutes !== null ? calculatePace(minutes, selectedRoute.distanceKm) : null;
 
   async function handleSave() {
     if (saving) {
@@ -39,16 +72,27 @@ export default function RunFormScreen({ navigation }: Props) {
     setSaving(true);
     setSaveError(null);
     try {
-      const found = await addRun(input);
+      const found = isEdit ? await updateRun(runId, input) : await addRun(input);
       setErrors(found);
       if (!hasErrors(found)) {
         navigation.goBack();
       }
-    } catch {
-      setSaveError('Nie udało się zapisać biegu. Spróbuj ponownie.');
+    } catch (error) {
+      setSaveError(userMessage(error, 'Nie udało się zapisać biegu. Spróbuj ponownie.'));
     } finally {
       setSaving(false);
     }
+  }
+
+  // Edycja biegu, który w międzyczasie zniknął (np. został usunięty).
+  if (isEdit && !editedRun) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
+        <View style={styles.container}>
+          <Text style={styles.hint}>Nie znaleziono biegu do edycji. Mógł zostać usunięty.</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -56,19 +100,19 @@ export default function RunFormScreen({ navigation }: Props) {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.label}>TRASA</Text>
         {routes.length === 0 ? (
-          <Text style={styles.hint}>Brak tras do wyboru.</Text>
+          <Text style={styles.hint}>Brak tras do wyboru. Najpierw dodaj trasę.</Text>
         ) : (
           <View style={styles.chips}>
-            {routes.map((route) => {
-              const selected = input.parentId === route.id;
+            {sortRoutesByName(routes).map((item) => {
+              const selected = input.parentId === item.id;
               return (
                 <Pressable
-                  key={route.id}
+                  key={item.id}
                   style={[styles.chip, selected ? styles.chipSelected : null]}
-                  onPress={() => update('parentId', route.id)}
+                  onPress={() => update('parentId', item.id)}
                 >
                   <Text style={[styles.chipText, selected ? styles.chipTextSelected : null]}>
-                    {route.name}
+                    {item.name} · {formatNumber(item.distanceKm)} km
                   </Text>
                 </Pressable>
               );
@@ -77,7 +121,12 @@ export default function RunFormScreen({ navigation }: Props) {
         )}
         {errors.parentId ? <Text style={styles.error}>{errors.parentId}</Text> : null}
 
-        <Text style={styles.label}>DATA</Text>
+        <View style={styles.labelRow}>
+          <Text style={styles.labelInline}>DATA</Text>
+          <Pressable onPress={() => update('date', todayIso())} hitSlop={8}>
+            <Text style={styles.link}>Wstaw dzisiejszą</Text>
+          </Pressable>
+        </View>
         <TextInput
           style={styles.input}
           placeholder="RRRR-MM-DD"
@@ -99,6 +148,9 @@ export default function RunFormScreen({ navigation }: Props) {
           keyboardType="decimal-pad"
         />
         {errors.durationMin ? <Text style={styles.error}>{errors.durationMin}</Text> : null}
+        {previewPace !== null ? (
+          <Text style={styles.hint}>Tempo: {formatPace(previewPace)}</Text>
+        ) : null}
 
         <Text style={styles.label}>UWAGI (OPCJONALNE)</Text>
         <TextInput
@@ -109,13 +161,19 @@ export default function RunFormScreen({ navigation }: Props) {
           onChangeText={(text) => update('notes', text)}
           multiline
         />
+        <Text style={styles.counter}>
+          {input.notes.trim().length}/{LIMITS.notesMax}
+        </Text>
+        {errors.notes ? <Text style={styles.error}>{errors.notes}</Text> : null}
 
         <Pressable
           style={[styles.button, saving ? styles.buttonDisabled : null]}
           onPress={handleSave}
           disabled={saving}
         >
-          <Text style={styles.buttonText}>{saving ? 'Zapisywanie…' : 'Zapisz'}</Text>
+          <Text style={styles.buttonText}>
+            {saving ? 'Zapisywanie…' : isEdit ? 'Zapisz zmiany' : 'Zapisz'}
+          </Text>
         </Pressable>
         {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
       </ScrollView>
@@ -134,7 +192,17 @@ const styles = StyleSheet.create({
     marginTop: 22,
     marginBottom: 8,
   },
-  hint: { color: '#8a958d', fontSize: 14 },
+  labelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 22,
+    marginBottom: 8,
+  },
+  labelInline: { color: '#728078', fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
+  link: { color: '#234a34', fontSize: 13, fontWeight: '600' },
+  hint: { color: '#8a958d', fontSize: 14, marginTop: 6 },
+  counter: { color: '#8a958d', fontSize: 12, marginTop: 4, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     backgroundColor: '#fff',

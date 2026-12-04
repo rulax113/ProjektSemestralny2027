@@ -1,5 +1,6 @@
 export type RootStackParamList = {
   RunList: undefined;
   RunDetails: { runId: string };
-  RunForm: undefined;
+  // Bez runId: nowy bieg. Z runId: edycja istniejącego biegu.
+  RunForm: { runId?: string } | undefined;
 };
