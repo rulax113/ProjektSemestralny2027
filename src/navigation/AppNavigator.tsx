@@ -1,5 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import RouteFormScreen from '../screens/RouteFormScreen';
+import RouteListScreen from '../screens/RouteListScreen';
 import RunDetailsScreen from '../screens/RunDetailsScreen';
 import RunFormScreen from '../screens/RunFormScreen';
 import RunListScreen from '../screens/RunListScreen';
@@ -34,6 +36,16 @@ export default function AppNavigator() {
           name="RunForm"
           component={RunFormScreen}
           options={{ title: 'Nowy bieg' }}
+        />
+        <Stack.Screen
+          name="RouteList"
+          component={RouteListScreen}
+          options={{ title: 'Trasy' }}
+        />
+        <Stack.Screen
+          name="RouteForm"
+          component={RouteFormScreen}
+          options={{ title: 'Nowa trasa' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

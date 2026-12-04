@@ -69,7 +69,16 @@ export default function RunListScreen({ navigation }: Props) {
         )}
       />
       <View style={styles.footer}>
-        <Pressable style={styles.button} onPress={() => navigation.navigate('RunForm')}>
+        <Pressable
+          style={[styles.button, styles.buttonSecondary]}
+          onPress={() => navigation.navigate('RouteList')}
+        >
+          <Text style={styles.buttonSecondaryText}>Trasy</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.button, styles.buttonMain]}
+          onPress={() => navigation.navigate('RunForm')}
+        >
           <Text style={styles.buttonText}>Dodaj bieg</Text>
         </Pressable>
       </View>
@@ -98,6 +107,8 @@ const styles = StyleSheet.create({
   emptyText: { color: '#8a958d', fontSize: 14, lineHeight: 21 },
   errorText: { color: '#b3402f', fontSize: 14, lineHeight: 21, textAlign: 'center' },
   footer: {
+    flexDirection: 'row',
+    gap: 10,
     padding: 16,
     backgroundColor: '#f4f6f2',
     borderTopWidth: 1,
@@ -105,4 +116,12 @@ const styles = StyleSheet.create({
   },
   button: { backgroundColor: '#234a34', borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonMain: { flex: 2 },
+  buttonSecondary: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#cfd8d1',
+  },
+  buttonSecondaryText: { color: '#234a34', fontSize: 16, fontWeight: '700' },
 });
