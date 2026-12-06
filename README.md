@@ -2,42 +2,51 @@
 
 Prosta aplikacja mobilna do zapisywania tras i biegów. Projekt realizuje kartę MOB-012 ([specyfikacja](business-requirements_12.md)). Dane są zapisywane lokalnie w telefonie, bez backendu i logowania.
 
-## Stan projektu (po laboratorium 2)
+## Stan projektu (po laboratorium 3)
 
-Działa:
+Działa (sprawdzone ręcznie na iPhonie w Expo Go):
 
-- lista biegów, szczegóły biegu i formularz dodawania biegu (trzy ekrany z nawigacją);
-- dodawanie biegu z walidacją trasy, daty i czasu (czas musi być większy od zera);
-- odczyt biegów z lokalnego zapisu, który zostaje po zamknięciu aplikacji;
-- trzy fikcyjne trasy demonstracyjne, tworzone przy pierwszym uruchomieniu.
+- **biegi:** dodawanie, lista, szczegóły, edycja i usuwanie z potwierdzeniem (FR-01, FR-04, FR-09);
+- **trasy:** lista, dodawanie, podgląd ze statystykami i edycja (FR-02); usunięcie trasy z przypisanymi biegami jest blokowane z komunikatem, pustą trasę można usunąć po potwierdzeniu (BR-04);
+- **przypisanie biegu do trasy:** bieg musi wskazywać istniejącą trasę (FR-03, BR-04);
+- **walidacja** (FR-08, BR-01, BR-03): wymagana trasa, data RRRR-MM-DD istniejąca w kalendarzu i nie z przyszłości, czas i dystans większe od zera (z górnymi limitami), niepusta i niepowtórzona nazwa trasy, limit długości uwag;
+- **wyszukiwanie** po nazwie trasy i uwagach (FR-05);
+- **filtrowanie** po trasie oraz po zakresie dat od–do (FR-06);
+- **sortowanie** po dacie lub nazwie trasy, rosnąco i malejąco (FR-07);
+- **tempo** = czas w minutach / dystans w km w szczegółach i na liście oraz **podsumowanie** (liczba biegów, kilometry, średnie tempo) dla widocznych biegów i dla każdej trasy (FR-10, BR-02);
+- **stany interfejsu:** ładowanie, błąd wczytania z przyciskiem „Spróbuj ponownie”, pusta lista, brak wyników filtrowania, błąd zapisu (FR-09);
+- **trwały zapis** w AsyncStorage, dane zostają po zamknięciu aplikacji (FR-11);
+- trzy fikcyjne trasy demonstracyjne tworzone przy pierwszym uruchomieniu.
 
-Jeszcze nie ma (to plan na kolejne laboratoria, patrz [plan](docs/plan.md)):
+Jeszcze nie ma (plan na laboratorium 4, patrz [plan](docs/plan.md)):
 
-- tworzenia i edycji tras;
-- edycji i usuwania biegów oraz blokady usunięcia trasy z biegami;
-- wyszukiwania, filtrowania i sortowania;
-- obliczania tempa i podsumowania;
-- testów automatycznych.
+- testów automatycznych;
+- workflow CI w GitHub Actions;
+- audytu dostępności, prywatności i bezpieczeństwa.
 
-Aplikacja była sprawdzana ręcznie na iPhonie w Expo Go. Wyniki testów są w [sprawozdaniu z laboratorium 2](reports/lab-02.md).
+## Zrzuty ekranu (laboratorium 3, iPhone, Expo Go)
 
-## Zrzuty ekranu
+| Lista z podsumowaniem | Szczegóły biegu i tempo | Edycja biegu |
+| --------------------- | ----------------------- | ------------ |
+| <img src="reports/assets/lab-03/14-lista-podsumowanie.png" width="200" alt="Lista biegów z podsumowaniem i średnim tempem"> | <img src="reports/assets/lab-03/04-bieg-szczegoly-tempo.png" width="200" alt="Szczegóły biegu z wyliczonym tempem"> | <img src="reports/assets/lab-03/08-bieg-edycja-zmiana-czasu.png" width="200" alt="Formularz edycji biegu z podglądem tempa"> |
 
-| Pusta lista | Lista z biegiem | Szczegóły biegu | Walidacja formularza |
-| ----------- | --------------- | --------------- | -------------------- |
-| <img src="reports/assets/lab-02/TC-05.png" width="180" alt="Pusta lista biegów"> | <img src="reports/assets/lab-02/TC-01.jpg" width="180" alt="Lista z dodanym biegiem"> | <img src="reports/assets/lab-02/TC-03.png" width="180" alt="Szczegóły biegu"> | <img src="reports/assets/lab-02/TC-02.png" width="180" alt="Formularz z komunikatami błędów"> |
+| Potwierdzenie usunięcia | Lista tras | Walidacja trasy |
+| ----------------------- | ---------- | --------------- |
+| <img src="reports/assets/lab-03/05-bieg-usuwanie-potwierdzenie.png" width="200" alt="Okno potwierdzenia usunięcia biegu"> | <img src="reports/assets/lab-03/10-trasy-lista.png" width="200" alt="Lista tras z liczbą biegów i średnim tempem"> | <img src="reports/assets/lab-03/13-trasa-walidacja-dystans-zero.png" width="200" alt="Komunikat: dystans musi być większy od zera"> |
+
+Wszystkie zrzuty z laboratorium 3 są w folderze [reports/assets/lab-03](reports/assets/lab-03). Zrzuty z laboratorium 2 są w [sprawozdaniu z laboratorium 2](reports/lab-02.md).
 
 ## Technologia
 
 React Native z Expo i TypeScript. Uzasadnienie oraz porównanie alternatyw znajdują się w [decyzji technologicznej](docs/technology-decision.md) i [porównaniu](docs/technology-comparison.md).
 
-Biblioteki dodane w laboratorium 2:
+Biblioteki (dodane w laboratorium 2, w laboratorium 3 bez nowych zależności):
 
 - `@react-navigation/native` i `@react-navigation/native-stack` (z `react-native-screens` i `react-native-safe-area-context`): nawigacja między ekranami;
 - `@react-native-async-storage/async-storage`: lokalny trwały zapis;
 - `expo-crypto`: generowanie identyfikatorów UUID.
 
-Stan aplikacji jest w React Context (wbudowany w React, bez dodatkowej biblioteki). Uzasadnienie wyborów jest w [architekturze](docs/architecture.md).
+Stan aplikacji jest w React Context (wbudowany w React, bez dodatkowej biblioteki). Okna potwierdzenia korzystają z wbudowanego `Alert` z React Native. Uzasadnienie wyborów jest w [architekturze](docs/architecture.md).
 
 ## Uruchomienie
 
@@ -61,24 +70,14 @@ npx tsc --noEmit
 ```text
 App.tsx          punkt wejścia: uruchamia stan i nawigację
 src/
-  domain/        modele (Route, Run) i walidacja
+  domain/        modele (Route, Run), walidacja, reguły (tempo, blokada usunięcia trasy, filtrowanie, sortowanie, podsumowanie)
   data/          repozytorium, zapis w AsyncStorage, UUID, trasy demonstracyjne
-  state/         stan aplikacji (DiaryContext)
+  state/         stan aplikacji i operacje CRUD (DiaryContext)
   navigation/    nawigacja i typy ekranów
-  screens/       ekrany: lista, szczegóły, formularz
+  screens/       ekrany biegów (lista, szczegóły, formularz) i tras (lista, formularz)
 docs/            wymagania, architektura, plan, decyzje technologiczne
 reports/         sprawozdania i zrzuty ekranu
 ```
-
-## Zakres docelowy
-
-- pełny CRUD biegów i tworzenie/odczyt/edycja tras;
-- wyszukiwanie, filtrowanie i sortowanie;
-- walidacja dodatniego dystansu i czasu oraz blokada usuwania trasy z biegami;
-- obliczanie tempa: czas w minutach / dystans w km;
-- trwały zapis lokalny.
-
-Co z tego jest już zrobione, opisuje sekcja "Stan projektu". Kolejność prac: [docs/plan.md](docs/plan.md).
 
 ## Dokumentacja i praca
 
