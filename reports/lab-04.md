@@ -2,23 +2,34 @@
 
 **Przedmiot:** Budowa aplikacji mobilnych z użyciem technologii frontendowych  
 **Student / identyfikator:** Dominik Ruszkiewicz  
-**Projekt biznesowy:** MOB-012 — RunningDiary
-**Framework:** React Native + Expo + TypeScript 
-**Data zajęć:** [03.12.2026]  
-**Repozytorium:** [github.com/rulax113/ProjektSemestralny2027](https://github.com/rulax113/ProjektSemestralny2027)   
-**Commit / tag odpowiadający oddaniu:** [hash / tag]
+**Projekt biznesowy:** MOB-012 — RunningDiary  
+**Framework:** React Native + Expo + TypeScript  
+**Data zajęć:** 03.12.2026  
+**Repozytorium:** [github.com/rulax113/ProjektSemestralny2027](https://github.com/rulax113/ProjektSemestralny2027)  
+**Commit / tag odpowiadający oddaniu:** ostatni commit na branchu [`feature/lab4-quality`](https://github.com/rulax113/ProjektSemestralny2027/commits/feature/lab4-quality), scalony do `main` przez Pull Request ([porównanie zmian lab 4](https://github.com/rulax113/ProjektSemestralny2027/compare/main...feature/lab4-quality))
+
+> Wypełnij na podstawie własnych działań. Odpowiedzi powinny zawierać dowody (pliki, commity, PR, wyniki uruchomienia), nie same deklaracje.
+
+## Zasady opracowania
+
+1. Odpowiedz samodzielnie, korzystając z materiałów udostępnionych na Moodle oraz dodatkowych źródeł technicznych (np. oficjalnej dokumentacji).
+2. Nie ograniczaj odpowiedzi do definicji. Wyjaśniaj własnymi słowami, uzasadniaj wnioski i podawaj przykłady.
+3. W zadaniach odnoszących się do projektu użyj **własnego, przydzielonego tematu aplikacji**.
+4. Podaj źródła wykorzystane do opracowania odpowiedzi. Sam link bez wskazania, do czego został wykorzystany, nie wystarcza
 
 ### Commity laboratorium 4 (branch `feature/lab4-quality`)
 
-Punkt startowy: `main` po scaleniu laboratorium 3 (commit `99b8083`, [zrzut 01](assets/lab-04/01-git-main-pull-po-merge-lab3.png)).
+Punkt startowy: `main` po scaleniu laboratorium 3 (commit `99b8083`, [zrzut 01](assets/lab-04/01-git-main-pull-po-merge-lab3.png), [zrzut 02](assets/lab-04/02-branch-lab4-instalacja-jest.png)).
 
 | Commit | Zakres |
 | ------ | ------ |
 | [`efbabd5`](https://github.com/rulax113/ProjektSemestralny2027/commit/efbabd5) | Jest (`jest-expo`), skrypty `test` i `typecheck`, aktualizacja zależności do wersji zalecanych przez Expo SDK 58 |
 | [`dfd1746`](https://github.com/rulax113/ProjektSemestralny2027/commit/dfd1746), [`807c5f9`](https://github.com/rulax113/ProjektSemestralny2027/commit/807c5f9) | 19 testów automatycznych w `src/__tests__/` i zrzuty z ich uruchomienia |
 | [`9cc0b14`](https://github.com/rulax113/ProjektSemestralny2027/commit/9cc0b14) | workflow GitHub Actions `.github/workflows/ci.yml` |
-| [DO UZUPEŁNIENIA] | celowo błędna zmiana (czerwony CI) i jej wycofanie |
-| [DO UZUPEŁNIENIA] | poprawki z audytu dostępności |
+| [`b3659a9`](https://github.com/rulax113/ProjektSemestralny2027/commit/b3659a9) | szkic sprawozdania |
+| [`dfee497`](https://github.com/rulax113/ProjektSemestralny2027/commit/dfee497) | **celowo błędna zmiana** reguły BR-04 (czerwony CI #3) |
+| [`9822dbb`](https://github.com/rulax113/ProjektSemestralny2027/commit/9822dbb) | wycofanie błędnej zmiany przez `git revert` (zielony CI #4) |
+| [`7b3d674`](https://github.com/rulax113/ProjektSemestralny2027/commit/7b3d674) | poprawki z audytu dostępności: `AppNavigator.tsx`, `RunFormScreen.tsx` |
 > Wypełnij na podstawie własnych działań. Odpowiedzi powinny zawierać dowody (pliki, commity, PR, wyniki uruchomienia), nie same deklaracje.
 
 ## Zasady opracowania
@@ -104,14 +115,19 @@ Pozostałe testy (razem 19): poprawny bieg bez błędów, BR-04 bez wybranej tra
 
 **Link do poprawnego uruchomienia:** [CI #1, commit `9cc0b14`](https://github.com/rulax113/ProjektSemestralny2027/actions/runs/49427630016/job/152144079516): wszystkie kroki zielone, 19 testów PASS, 41 s ([zrzut 06a](assets/lab-04/06a-ci-zielony-lista.png), [zrzut 06b](assets/lab-04/06b-ci-zielony-kroki.png)).
 
-**Link do nieudanego uruchomienia:** [UZUPEŁNIJ]
+**Link do nieudanego uruchomienia:** CI #3 dla commita [`dfee497`](https://github.com/rulax113/ProjektSemestralny2027/commit/dfee497) „test(ci): deliberately break BR-04 rule to demonstrate failing pipeline” (status przebiegu widoczny przy commicie i w [zakładce Actions](https://github.com/rulax113/ProjektSemestralny2027/actions); [zrzut 07a](assets/lab-04/07a-ci-czerwony-lista.jpg), [zrzut 07b](assets/lab-04/07b-ci-czerwony-log.jpg)).
 
-**Opis diagnostyki i naprawy:** [UZUPEŁNIJ]
+**Opis diagnostyki i naprawy:** Celowo wprowadziłem w kodzie ten sam defekt D1 co lokalnie (`runCount > 1` w `canDeleteRoute`) i wypchnąłem go jako osobny commit `dfee497`. CI #3 oznaczył przebieg na czerwono ([zrzut 07a](assets/lab-04/07a-ci-czerwony-lista.jpg)). Diagnostyka w logu joba „Typecheck i testy” ([zrzut 07b](assets/lab-04/07b-ci-czerwony-log.jpg)):
+1. kroki „Instalacja zależności” i „Kontrola typów (TypeScript)” przeszły, więc problem nie dotyczy zależności ani typów;
+2. czerwony jest krok „Testy automatyczne (Jest)”: `FAIL src/__tests__/repository.test.ts`, test „BR-04: trasy z biegiem nie da się usunąć…”, `Expected substring: "ma przypisane biegi (1)"`, `Received string: "ogólny błąd"`, wynik `1 failed, 18 passed`, `Process completed with exit code 1`;
+3. wniosek: `deleteRoute` usunęło trasę z jednym biegiem, więc reguła BR-04 jest zepsuta dla wartości granicznej.
+
+Naprawa: `git revert HEAD --no-edit` utworzył commit `9822dbb` przywracający `runCount > 0`. Lokalnie `npm test` dał znowu 19/19 PASS, potem `git push` ([zrzut 08](assets/lab-04/08-naprawa-npm-test-i-push-revert.jpg)). CI #4 przeszedł na zielono. Użyłem `git revert` zamiast usuwania commita, żeby historia zawierała zarówno błąd, jak i jego naprawę, bez przepisywania historii brancha.
 
 **Ograniczenia środowiska / runnera (jeśli występują):**
 - Runner `ubuntu-latest` sprawdza tylko logikę TypeScript (typy i testy). Nie buduje ani nie uruchamia aplikacji na iOS i Androidzie: aplikację sprawdzałem ręcznie na iPhonie w Expo Go.
 - Testy nie renderują ekranów (Alerty, formularze, nawigacja). Ta część jest pokryta testami ręcznymi M1–M6 z laboratorium 3.
-- GitHub zgłasza ostrzeżenie, że `actions/checkout@v4` i `actions/setup-node@v4` działają na Node.js 20, który jest wycofywany, i są uruchamiane wymuszenie na Node.js 24 ([zrzut 06b](assets/lab-04/06b-ci-zielony-kroki.png)). Nie powoduje to błędu. [DO UZUPEŁNIENIA – czy podniesiono wersje akcji do v5]
+- GitHub zgłasza ostrzeżenie, że `actions/checkout@v4` i `actions/setup-node@v4` działają na Node.js 20, który jest wycofywany, i są uruchamiane wymuszenie na Node.js 24 ([zrzut 06b](assets/lab-04/06b-ci-zielony-kroki.png)). Nie powoduje to błędu. Wersji akcji nie podnosiłem w tym laboratorium. Do zrobienia: aktualizacja `actions/checkout` i `actions/setup-node` do nowszych wersji głównych.
 - `npx expo install --check` wykazał niezgodność części bibliotek z Expo SDK 58 (`expo`, `react-native`, `expo-crypto`, `expo-status-bar`, `react-native-screens`, `jest`, `@types/jest`). Zaktualizowałem je do wersji zalecanych przez Expo przed dodaniem CI ([zrzut 03](assets/lab-04/03-expo-install-check-aktualizacja-wersji.png)), a działanie aplikacji po aktualizacji sprawdziłem na iPhonie.
 - Przy instalacji npm wyświetla ostrzeżenie o zależności równorzędnej (`jest-watch-typeahead` wewnątrz `jest-expo`) i o przestarzałych pakietach pomocniczych (`glob`, `inflight`). Nie blokuje to `npm ci` ani testów.
 
@@ -124,11 +140,13 @@ Pozostałe testy (razem 19): poprawny bieg bez błędów, BR-04 bez wybranej tra
 
 | Obszar                | Stan przed kontrolą | Wykryte ryzyko | Zmiana / uzasadnienie | Dowód |
 | --------------------- | ------------------- | -------------- | --------------------- | ----- |
-| Dane i prywatność     | [UZUPEŁNIJ]         |                |                       |       |
-| Sekrety / uprawnienia | [UZUPEŁNIJ]         |                |                       |       |
-| Dostępność 1          | [UZUPEŁNIJ]         |                |                       |       |
-| Dostępność 2          | [UZUPEŁNIJ]         |                |                       |       |
-| Dostępność 3          | [UZUPEŁNIJ]         |                |                       |       |
+| Dane i prywatność     | Aplikacja zapisuje tylko: trasy (`id`, nazwa, dystans) i biegi (`id`, `parentId`, data, czas w minutach, opcjonalne uwagi). Lokalnie w AsyncStorage, bez konta, bez internetu, bez lokalizacji i danych zdrowotnych. Każde pole jest potrzebne do funkcji z karty: nazwa i dystans do tempa, data do sortowania i filtrowania, czas do tempa. | Uwagi to wolny tekst, w który użytkownik może wpisać dane osobowe. AsyncStorage nie jest szyfrowany, więc dane są dostępne dla osoby z dostępem do odblokowanego telefonu lub kopii zapasowej. Na zrzucie z lab 3 (`22-m5-expo-go…`) widać lokalny adres IP komputera (`192.168.1.x`): to adres sieci domowej, niedostępny z internetu. | Bez zmian w kodzie: zakres danych jest minimalny i uzasadniony, nic nie jest wysyłane poza telefon. Pole uwag ma limit 500 znaków. Szyfrowanie (np. `expo-secure-store`) uznałem za nieproporcjonalne dla danych treningowych, zapisuję je jako znane ograniczenie. | [`src/domain/types.ts`](../src/domain/types.ts), [`src/data/asyncStorageRepository.ts`](../src/data/asyncStorageRepository.ts) |
+| Sekrety / uprawnienia | Przegląd repozytorium: brak plików `.env`, kluczy API i haseł; `.gitignore` wyklucza `node_modules/`, `.expo/`, `.env*`, `coverage/`, logi i katalogi `.vscode/`, `.idea/`. [`app.json`](../app.json) nie deklaruje żadnych uprawnień systemowych (kamera, lokalizacja itp.). Workflow CI ma `permissions: contents: read`. W lab 3 usunąłem z repo przypadkowy plik tymczasowy (zapisany wynik `git diff`). | `npm audit` po instalacji zgłasza 25 podatności (23 moderate, 1 high, 1 critical) w zależnościach narzędziowych. `npm audit fix --force` zmieniłby wersje dobrane przez Expo SDK 58 i mógł zepsuć aplikację. | Celowo **nie** uruchamiałem `npm audit fix --force`. Zależności są w wersjach zalecanych przez Expo (`npx expo install --check`). Ryzyko dotyczy głównie narzędzi deweloperskich. Do monitorowania przy kolejnych aktualizacjach SDK. CI ma najmniejsze potrzebne uprawnienia. | [`.gitignore`](../.gitignore), [`app.json`](../app.json), [`ci.yml`](../.github/workflows/ci.yml), [zrzut 03](assets/lab-04/03-expo-install-check-aktualizacja-wersji.png) |
+| Dostępność 1: etykieta przycisku „wstecz” | Na ekranach szczegółów, formularza i tras przycisk „wstecz” pokazywał techniczną nazwę ekranu „‹ RunList”. VoiceOver czytał „RunList, Back button”. | Użytkownik, zwłaszcza niewidomy, nie wie, dokąd wróci. Nazwa jest po angielsku i techniczna. | **Poprawione:** ekran listy dostał tytuł `'Biegi'` (`options={{ headerShown: false, title: 'Biegi' }}`), który React Navigation używa jako napisu przycisku „wstecz”. Teraz jest „‹ Biegi”. | przed: [zrzut 10](assets/lab-04/10-przed-przycisk-runlist.png), [zrzut 11 (VoiceOver)](assets/lab-04/11-przed-voiceover-runlist.png); po: [zrzut 15](assets/lab-04/15-po-przycisk-biegi.png); [`AppNavigator.tsx`](../src/navigation/AppNavigator.tsx) |
+| Dostępność 2: etykiety i stany dla czytnika ekranu | W formularzu biegu wybór trasy to `Pressable` bez `accessibilityRole` i `accessibilityState` (sprawdzone w kodzie). Pola tekstowe miały tylko placeholder, bez `accessibilityLabel`. Komunikaty błędów były zwykłym tekstem. | VoiceOver nie informuje, że element jest przyciskiem ani **która trasa jest wybrana** (wybór widać tylko kolorem). Po wpisaniu tekstu znika placeholder, więc pole traci opis. Błędy nie są oznaczone jako alert. | **Poprawione** w [`RunFormScreen.tsx`](../src/screens/RunFormScreen.tsx): trasy mają `accessibilityRole="button"`, etykietę „Trasa {nazwa}, {dystans} km” i `accessibilityState={{ selected }}`; pola mają `accessibilityLabel` (np. „Czas biegu w minutach”); błędy mają `accessibilityRole="alert"`; „Zapisz” ma stan `disabled` / `busy` podczas zapisu. Efekt w VoiceOverze po zmianie nie został sfotografowany, zmianę sprawdziłem kodem i działaniem formularza. | [`RunFormScreen.tsx`](../src/screens/RunFormScreen.tsx) |
+| Dostępność 3: rozmiar tekstu i kontrast | Przy zwiększonym rozmiarze tekstu w iOS aplikacja skaluje czcionki (dobrze), ale etykiety pól (`TRASA`, `DATA`, `CZAS`) mają 10 pt i blady kolor, a w podsumowaniu „7:47 min/km” łamie się na dwie linie. Kontrast liczony wg WCAG: etykiety `#728078` 3,8:1, podpowiedzi `#8a958d` 2,9:1, placeholdery `#9aa59d` 2,6:1 (wymagane min. 4,5:1). | Słabowidzący użytkownik może nie odczytać etykiet, podpowiedzi i przykładów w polach. | **Poprawione w formularzu biegu:** etykiety 10 → 12 pt i kolor `#4f5c54` (6,5:1), podpowiedzi `#5c6a61` (5,2:1), placeholdery `#6b766f` (4,7:1), wszystko zgodne z WCAG AA. **Nie poprawione** (znane ograniczenie): te same kolory na liście, w szczegółach i na ekranach tras oraz łamanie „min/km” w podsumowaniu. | przed: [zrzut 09](assets/lab-04/09-przed-lista-normalny-tekst.png), [12](assets/lab-04/12-przed-duzy-tekst-lista.png), [13](assets/lab-04/13-przed-duzy-tekst-formularz.png), [14](assets/lab-04/14-przed-duzy-tekst-szczegoly.png); [`RunFormScreen.tsx`](../src/screens/RunFormScreen.tsx) |
+
+Dodatkowo sprawdzone bez zmian: usunięcie biegu i trasy wymaga potwierdzenia w oknie `Alert` z przyciskiem „Anuluj”, a usunięcie trasy z biegami jest blokowane z komunikatem (zrzuty 05 i 25 z laboratorium 3). Komunikaty błędów walidacji są tekstowe i opisują przyczynę, nie są sygnalizowane wyłącznie kolorem.
 
 ## T5. Podsumowanie i demonstracja
 
@@ -136,9 +154,28 @@ Pozostałe testy (razem 19): poprawny bieg bez błędów, BR-04 bez wybranej tra
 2. Wskaż jedną decyzję techniczną, którą zmieniłbyś po przeprowadzonym audycie, i uzasadnij ją.
 3. Przygotuj demonstrację: test lokalny → workflow CI → poprawka jakościowa w aplikacji.
 
-**Commit / PR:** [UZUPEŁNIJ]
+**Commit / PR:** Pull Request `feature/lab4-quality` → `main` ([porównanie zmian](https://github.com/rulax113/ProjektSemestralny2027/compare/main...feature/lab4-quality), [lista commitów](https://github.com/rulax113/ProjektSemestralny2027/commits/feature/lab4-quality)). Commity opisane w tabeli na początku sprawozdania.
 
-**Wnioski:** [UZUPEŁNIJ]
+**Wnioski:**
+
+- **Decyzja, którą zmieniłbym:** kolory, rozmiary czcionek i komponenty typu „przycisk wyboru” są wpisane osobno w każdym ekranie (`StyleSheet` w każdym pliku, własne `Chip` / `Pressable`). Przez to poprawka kontrastu i etykiet dostępności objęła na razie tylko formularz biegu, a pozostałe ekrany trzeba poprawiać ręcznie, jeden po drugim. Wydzieliłbym wspólny plik z kolorami i typografią (np. `src/ui/theme.ts`) oraz jeden komponent przycisku wyboru z wbudowanymi `accessibilityRole` i `accessibilityState`. Wtedy jedna zmiana poprawia całą aplikację, a audyt nie musi sprawdzać każdego ekranu osobno.
+- **Testy:** najwięcej dał test przypadku granicznego (trasa z dokładnie 1 biegiem). Test z 2 biegami nie wykrył błędu „o jeden”. Wydzielenie reguł do `src/domain` w laboratorium 3 sprawiło, że testy działają szybko i bez telefonu.
+- **CI:** pipeline zatrzymał celowo błędną zmianę (CI #3), a po `git revert` znowu był zielony (CI #4). Każdy push i PR jest teraz automatycznie sprawdzany typami i testami.
+
+**Demonstracja (kolejność):**
+1. **Test lokalny:** `npm test -- --verbose` → 19/19 PASS ([zrzut 04](assets/lab-04/04-npm-test-zielony.png)); zmiana `runCount > 0` → `> 1` daje 1 failed ([zrzut 05a](assets/lab-04/05a-celowy-blad-rules-ts.png), [05b](assets/lab-04/05b-npm-test-czerwony.png)).
+2. **Workflow CI:** zielony CI #1 ([06a](assets/lab-04/06a-ci-zielony-lista.png), [06b](assets/lab-04/06b-ci-zielony-kroki.png)) → czerwony CI #3 po błędnym commicie ([07a](assets/lab-04/07a-ci-czerwony-lista.jpg), [07b](assets/lab-04/07b-ci-czerwony-log.jpg)) → `git revert` i zielony CI #4 ([08](assets/lab-04/08-naprawa-npm-test-i-push-revert.jpg)).
+3. **Poprawka jakościowa w aplikacji:** przycisk „wstecz”: „‹ RunList” → „‹ Biegi” ([10](assets/lab-04/10-przed-przycisk-runlist.png) → [15](assets/lab-04/15-po-przycisk-biegi.png)); etykiety dostępności i kontrast w formularzu biegu ([`RunFormScreen.tsx`](../src/screens/RunFormScreen.tsx)).
+
+## Źródła
+
+- [Jest: Getting Started](https://jestjs.io/docs/getting-started) i [Expo: Unit testing with Jest](https://docs.expo.dev/develop/unit-testing/): konfiguracja `jest-expo` i uruchamianie testów (T2).
+- [Async Storage: Jest integration](https://react-native-async-storage.github.io/async-storage/docs/advanced/jest): atrapa AsyncStorage w testach repozytorium (T2).
+- [GitHub Actions: Building and testing Node.js](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs): struktura workflow, `setup-node` z cache npm, `npm ci` (T3).
+- [GitHub Actions: permissions for GITHUB_TOKEN](https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication): ograniczenie uprawnień workflow do `contents: read` (T3, T4).
+- [React Native: Accessibility](https://reactnative.dev/docs/accessibility): `accessibilityRole`, `accessibilityLabel`, `accessibilityState` (T4).
+- [WCAG 2.1, kryterium 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html): próg kontrastu 4,5:1 dla tekstu (T4).
+- [React Navigation: Header bar](https://reactnavigation.org/docs/headers/): tytuł ekranu używany jako etykieta przycisku „wstecz” (T4).
 
 ## Lista kontrolna przed oddaniem
 
@@ -146,16 +183,16 @@ Pozostałe testy (razem 19): poprawny bieg bez błędów, BR-04 bez wybranej tra
 - [x] Testy obejmują walidację, CRUD i indywidualną regułę biznesową.
 - [x] Testy uruchamiają się lokalnie.
 - [x] CI uruchamia się dla `push` i `pull_request`.
-- [ ] Udokumentowano poprawny i niepoprawny przebieg CI.
-- [ ] Wykonano audyt prywatności, bezpieczeństwa i dostępności.
-- [ ] Wprowadzono przynajmniej jedną poprawkę jakościową.
-- [ ] W repozytorium są dowody wykonania i odnośniki do zmian.
+- [x] Udokumentowano poprawny i niepoprawny przebieg CI.
+- [x] Wykonano audyt prywatności, bezpieczeństwa i dostępności.
+- [x] Wprowadzono przynajmniej jedną poprawkę jakościową.
+- [x] W repozytorium są dowody wykonania i odnośniki do zmian.
 - [x] Sprawozdanie zapisano jako `reports/lab-04.md`.
 
 ## Użycie narzędzi AI (jeżeli dotyczy)
 
-**Narzędzie i zakres wsparcia:** [np. wyjaśnienie błędu konfiguracji / propozycja porównania]  
-**Jak zweryfikowano wynik:** [dokumentacja, uruchomienie, test]  
-**Elementy wykonane samodzielnie:** [opis]
+**Narzędzie i zakres wsparcia:** AI zaproponowało plan laboratorium, zgodnych z Expo SDK 58, poprawki dostępności w `AppNavigator.tsx` i `RunFormScreen.tsx`. Policzyło kontrast kolorów wg wzoru WCAG. Szkic tego sprawozdania na podstawie moich wyników. Testy u siebie na kopii mojego projektu przed zastosowaniem ich u mnie.
+**Jak zweryfikowano wynik:** `npx tsc --noEmit` oraz `npm test` (19/19 PASS). Celowy błąd sprawdziłem lokalnie (1 failed) i w CI (czerwony CI #3), a naprawę przez `git revert` (zielony CI #4). Po aktualizacji bibliotek i po poprawkach dostępności sprawdziłem aplikację na iPhonie w Expo Go: przycisk „‹ Biegi”, a przed poprawką VoiceOver i większy tekst w ustawieniach iOS. Każdy commit przeglądałem przez `git status` i `git diff`.
+**Elementy wykonane samodzielnie:** utworzenie brancha i scalenie PR z lab 3,4, instalacja i aktualizacja zależności (w tym decyzja o przyjęciu wersji zalecanych przez Expo),  uruchomienie testów, wprowadzenie i cofnięcie celowego błędu, wszystkie commity, push i obserwacja przebiegów CI, kontrole dostępności na telefonie (VoiceOver z panelem podpisów, większy tekst), redakcja sprawozdania.
 
 **Warunki formalne:** sprawozdanie w Markdown, czytelne odnośniki do działającego kodu i diagramów, zrzuty ekranu renderujące się w repozytorium, identyfikacja autora i projektu. Oceniana jest zarówno implementacja, jak i zdolność wyjaśnienia własnych decyzji. Brak dowodów wykonania może ograniczyć liczbę punktów.
