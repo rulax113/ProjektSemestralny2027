@@ -44,7 +44,7 @@ export type DeleteRouteCheck =
 // Trasę można usunąć tylko wtedy, gdy nie ma przypisanych biegów.
 export function canDeleteRoute(routeId: string, runs: Run[]): DeleteRouteCheck {
   const runCount = countRunsForRoute(routeId, runs);
-  if (runCount > 0) {
+  if (runCount > 1) {
     return {
       allowed: false,
       runCount,
