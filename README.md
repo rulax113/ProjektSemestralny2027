@@ -2,7 +2,7 @@
 
 Prosta aplikacja mobilna do zapisywania tras i biegów. Projekt realizuje kartę MOB-012 ([specyfikacja](business-requirements_12.md)). Dane są zapisywane lokalnie w telefonie, bez backendu i logowania.
 
-## Stan projektu (po laboratorium 3)
+## Stan projektu (po laboratorium 4)
 
 Działa (sprawdzone ręcznie na iPhonie w Expo Go):
 
@@ -18,11 +18,11 @@ Działa (sprawdzone ręcznie na iPhonie w Expo Go):
 - **trwały zapis** w AsyncStorage, dane zostają po zamknięciu aplikacji (FR-11);
 - trzy fikcyjne trasy demonstracyjne tworzone przy pierwszym uruchomieniu.
 
-Jeszcze nie ma (plan na laboratorium 4, patrz [plan](docs/plan.md)):
+Jakość (laboratorium 4, szczegóły w [sprawozdaniu](reports/lab-04.md)):
 
-- testów automatycznych;
-- workflow CI w GitHub Actions;
-- audytu dostępności, prywatności i bezpieczeństwa.
+- **19 testów automatycznych** (Jest + `jest-expo`) w `src/__tests__/`: walidacja, tempo, reguła BR-04 (przypadek pozytywny, negatywny i graniczny), wyszukiwanie, filtry, sortowanie, CRUD na atrapie AsyncStorage;
+- **CI w GitHub Actions** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) przy każdym `push` i `pull_request`: `npm ci` → `npm run typecheck` → `npm test`;
+- **audyt dostępności:** polski napis przycisku „wstecz”, etykiety i stany dla VoiceOvera oraz kontrast zgodny z WCAG AA w formularzu biegu.
 
 ## Zrzuty ekranu (laboratorium 3, iPhone, Expo Go)
 
@@ -59,10 +59,11 @@ npx expo start
 
 Zeskanuj kod QR w Expo Go. Środowisko bieżące ma Node.js 24.22.1
 
-Sprawdzenie typów:
+Sprawdzenie typów i testy:
 
 ```powershell
-npx tsc --noEmit
+npm run typecheck
+npm test
 ```
 
 ## Struktura projektu
@@ -85,4 +86,4 @@ reports/         sprawozdania i zrzuty ekranu
 - [Wymagania MOB-012](docs/requirements.md)
 - [Architektura](docs/architecture.md)
 - [Plan kolejnych etapów](docs/plan.md)
-- Sprawozdania: [laboratorium 1](reports/lab-01.md), [laboratorium 2](reports/lab-02.md)
+- Sprawozdania: [laboratorium 1](reports/lab-01.md), [laboratorium 2](reports/lab-02.md), [laboratorium 3](reports/lab-03.md), [laboratorium 4](reports/lab-04.md)

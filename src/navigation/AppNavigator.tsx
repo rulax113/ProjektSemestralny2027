@@ -25,7 +25,9 @@ export default function AppNavigator() {
         <Stack.Screen
           name="RunList"
           component={RunListScreen}
-          options={{ headerShown: false }}
+          // Audyt dostępności: tytuł jest używany jako napis przycisku "wstecz"
+          // na kolejnych ekranach (wcześniej pokazywał techniczną nazwę "RunList").
+          options={{ headerShown: false, title: 'Biegi' }}
         />
         <Stack.Screen
           name="RunDetails"
